@@ -19,7 +19,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, createWalletClient, defineChain, http, parseUnits, keccak256, toBytes } from "viem";
+import { createPublicClient, createWalletClient, defineChain, http, parseUnits, parseEventLogs, keccak256, toBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import abis from "../src/lib/abis.json" with { type: "json" };
 
@@ -91,13 +91,13 @@ async function handleAction(body) {
     case "attemptPay": {
       const id = BigInt(body.invoiceId);
       const receipt = await send(AGENT, E, abis.escrow, "attemptPay", [id]);
-      const inv = await publicClient.readContract({ address: E, abi: abis.escrow, functionName: "invoices", args: [id] });
-      const paid = Number(inv[5]) === 1;
-      let bits = 0;
-      if (!paid) {
-        const [, b] = await publicClient.readContract({ address: E, abi: abis.escrow, functionName: "preview", args: [id] });
-        bits = Number(b);
-      }
+      // Read the outcome from the receipt logs — a state re-read can lag a
+      // block behind the receipt on this RPC and misreport a paid invoice.
+      const logs = parseEventLogs({ abi: abis.escrow, logs: receipt.logs });
+      const paidLog = logs.find((l) => l.eventName === "InvoicePaid");
+      const rejLog = logs.find((l) => l.eventName === "InvoiceRejected");
+      const paid = Boolean(paidLog);
+      const bits = rejLog ? Number(rejLog.args.diagnosticBits) : 0;
       return { paid, bits, txHash: receipt.transactionHash };
     }
     case "createInvoice": {

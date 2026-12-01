@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { parseEventLogs } from "viem";
 import {
   abis, loadConfig, publicClient, mainnetClient, fmtUSD, shortAddr,
   BIT_LABELS, decodeBits, evalNetlist, encode16, postAction,
@@ -72,11 +73,18 @@ export default function App() {
     }
     setInvoices(invs);
     setPreviews(prev);
-    // audit log: last 2000 blocks of escrow events
+    // audit log: last 1000 blocks of escrow events. The public testnet RPC
+    // caps eth_getLogs at a 100-block range, so scan in chunks.
     try {
       const head = await pub.getBlockNumber();
-      const from = head > 2000n ? head - 2000n : 0n;
-      const logs = await pub.getContractEvents({ address: E, abi: abis.escrow, fromBlock: from, toBlock: head });
+      const WINDOW = 1000n, CHUNK = 100n;
+      const from = head > WINDOW ? head - WINDOW : 0n;
+      const ranges = [];
+      for (let s = from; s <= head; s += CHUNK) ranges.push([s, s + CHUNK - 1n > head ? head : s + CHUNK - 1n]);
+      const chunks = await Promise.all(
+        ranges.map(([f, t]) => pub.getLogs({ address: E, fromBlock: f, toBlock: t }).catch(() => []))
+      );
+      const logs = parseEventLogs({ abi: abis.escrow, logs: chunks.flat() });
       setEvents(logs.slice(-14).reverse());
     } catch { /* log scan is best-effort */ }
   }, []);

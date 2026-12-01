@@ -50,9 +50,22 @@ export function decodeBits(bits) {
   return BIT_LABELS.filter((b) => (bits & b.bit) !== 0).map((b) => b.label);
 }
 
+/// Decode the packed gate bytes (uint16 LE pairs) into [[a, b], ...].
+export function decodeGates(packedHex) {
+  const hex = packedHex.startsWith("0x") ? packedHex.slice(2) : packedHex;
+  const gates = [];
+  for (let i = 0; i + 8 <= hex.length; i += 8) {
+    const a = parseInt(hex.slice(i + 2, i + 4) + hex.slice(i, i + 2), 16);
+    const b = parseInt(hex.slice(i + 6, i + 8) + hex.slice(i + 4, i + 6), 16);
+    gates.push([a, b]);
+  }
+  return gates;
+}
+
 /// Evaluate a NAND netlist in JS, mirroring TapeProcessor.eval exactly.
 /// Returns { nodes, output } where nodes[i] is the value of node i.
 export function evalNetlist(circuit, value) {
+  if (!circuit.gates) circuit.gates = decodeGates(circuit.packedHex);
   const nodes = [];
   for (let i = 0; i < circuit.inputWidth; i++) nodes.push((value >> i) & 1);
   for (const [a, b] of circuit.gates) nodes.push(1 - (nodes[a] & nodes[b]));
