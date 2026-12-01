@@ -123,12 +123,20 @@ async function main() {
 
   // tape out circuits
   const circuitIds = {};
+  let prevCount = 0;
   for (const c of manifest.circuits) {
     await send(owner, proc.address, procArt.abi, "createCircuit", [
       c.name, c.inputWidth, c.outputWidth, c.packedHex, c.outputs,
     ]);
-    const count = await publicClient.readContract({ address: proc.address, abi: procArt.abi, functionName: "circuitCount" });
-    circuitIds[c.name] = Number(count) - 1;
+    // testnet RPC can lag a block behind; poll until the count actually rises
+    let count = prevCount;
+    for (let i = 0; i < 30 && count <= prevCount; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      count = Number(await publicClient.readContract({ address: proc.address, abi: procArt.abi, functionName: "circuitCount" }));
+    }
+    if (count <= prevCount) throw new Error(`circuitCount did not rise after createCircuit ${c.name}`);
+    circuitIds[c.name] = count - 1;
+    prevCount = count;
     console.log(`circuit ${c.name} -> id ${circuitIds[c.name]} (${c.gateCount} gates)`);
   }
 

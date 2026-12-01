@@ -69,3 +69,10 @@ anvil --hardfork shanghai --chain-id 1952 &
 cd web && npm run seed && npm run build && npm run serve   # :3000
 ```
 Foundry binaries: ~/workspace/aevum/tools/ (forge/cast/anvil).
+
+## Testnet deploy (2026-12-01)
+- Faucet: 0.2 tOKB claimed via OKX faucet (device browser) to deployer 0xA9ABBC6a4c96Fd25293Bc64d0775373A158aa43c; verified on-chain.
+- First seed run crashed: circuitCount read lagged a block (id -1). Fixed deploy.mjs to poll until count rises; re-ran clean.
+- Live on X Layer testnet (chain 1952): TapeProcessor 0xa8c49da62a34f0b52b61328addcb5ee305f89445, MockUSD 0xcd8a7d8a3b7805ea79b2de5ce6c799fab2ed8291, GatePayEscrow 0xa9b9f2ff561498096ba50944657c0ea8a8286446; circuits 0–5 taped out; policy set+locked; payees + 4 demo invoices seeded. deployments.json written.
+- GitHub: https://github.com/daring-marten/gatepay-xlayer (public). PAT "muse-push-xlayer" (90d, repo-scoped) at ~/workspace/github/pat-xlayer.txt mode 600, never print.
+- Remaining: demo video (script docs/DEMO-SCRIPT.md, Amara's voice), optional live demo URL, submit Google Form https://forms.gle/EoDNbxQ65dev1wFd9 before 2026-12-07 23:59 UTC.
