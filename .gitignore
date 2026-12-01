@@ -1,0 +1,9 @@
+node_modules/
+dist/
+secrets/
+contracts/out/
+contracts/cache/
+web/public/config.json
+deployments.json
+*.log
+.DS_Store
