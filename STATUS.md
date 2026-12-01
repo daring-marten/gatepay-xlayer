@@ -76,3 +76,24 @@ Foundry binaries: ~/workspace/aevum/tools/ (forge/cast/anvil).
 - Live on X Layer testnet (chain 1952): TapeProcessor 0xa8c49da62a34f0b52b61328addcb5ee305f89445, MockUSD 0xcd8a7d8a3b7805ea79b2de5ce6c799fab2ed8291, GatePayEscrow 0xa9b9f2ff561498096ba50944657c0ea8a8286446; circuits 0–5 taped out; policy set+locked; payees + 4 demo invoices seeded. deployments.json written.
 - GitHub: https://github.com/daring-marten/gatepay-xlayer (public). PAT "muse-push-xlayer" (90d, repo-scoped) at ~/workspace/github/pat-xlayer.txt mode 600, never print.
 - Remaining: demo video (script docs/DEMO-SCRIPT.md, Amara's voice), optional live demo URL, submit Google Form https://forms.gle/EoDNbxQ65dev1wFd9 before 2026-12-07 23:59 UTC.
+
+## Demo video (2026-12-01, done — agent-produced per Amara's delegation)
+- **Video**: https://raw.githubusercontent.com/daring-marten/gatepay-xlayer/master/docs/media/gatepay-demo.mp4
+  (2:47, 1280×720 H.264 + en-US neural VO, 38.6MB). Follows DEMO-SCRIPT.md:
+  pay #0, reject #2/#3, create $600 invoice, Circuit Lab 4999→5000→5001 +
+  on-chain cross-check, mainnet panel 2000 PASS / 2500 REJECT, audit log.
+  Recorded headless (Playwright + fake cursor) against a fresh testnet
+  deployment; VO synthesized (en-US-GuyNeural, loudnorm −16 LUFS).
+- **Current live testnet deployment** (re-seeded 2026-12-01 for the recording;
+  the 0xa8c4… set above was superseded): TapeProcessor
+  0xaa533c22ae13200606f061183c80c2494f0507fd, MockUSD
+  0xa552dba42207910767accdec7cd8336d1f9b93b1, GatePayEscrow
+  0x057977a871042201d4596dc6b85b5077381468da; circuits 0–5, policy locked.
+  Post-recording state: invoice #0 Paid, #4 ($600) created, #2/#3 Open.
+  PITCH.md carries these addresses + the video URL. [DEMO URL] still open.
+- Three demo-path bugs found + fixed during production (commit a0e7697):
+  chain.js packedHex decode for the Lab; relay reads attemptPay outcome
+  from receipt logs (state re-read lagged and misreported a settled
+  payment); audit-log scan chunked to the RPC's 100-block eth_getLogs cap.
+- Remaining: submit the Google Form (parent, browser task) before
+  2026-12-07 23:59 UTC; decide [DEMO URL] (leave blank or host the app).
